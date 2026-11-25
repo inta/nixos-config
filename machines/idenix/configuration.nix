@@ -1,7 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
     imports = [
+        inputs.microvm.nixosModules.host
+        ./ai/host.nix
         ./hardware-configuration.nix
         ../../system/base.nix
         ../../system/boot.nix
@@ -63,6 +65,7 @@
 
     home-manager.users.cs.home.packages = with pkgs; [
         gocryptfs
+        lazygit
     ];
 
     environment.variables.EDITOR = "nvim";

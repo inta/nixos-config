@@ -18,6 +18,10 @@
             url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
             inputs.nixpkgs.follows = "nixpkgs";
         };
+        microvm = {
+            url = "github:microvm-nix/microvm.nix";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
     };
 
     outputs =
