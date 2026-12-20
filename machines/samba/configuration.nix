@@ -58,8 +58,8 @@
                 "read only" = "no";
                 "valid users" = "@share";
                 "force group" = "share";
-                "create mask" = "0660";
-                "directory mask" = "2770";
+                "create mask" = "0664";
+                "directory mask" = "2775";
             };
 
             homes = {
