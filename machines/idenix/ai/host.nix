@@ -79,10 +79,18 @@ let
                     "$doas" "$systemctl" stop microvm@ai.service
                     exit 0
                     ;;
+                ollama|opencode|codex|claude)
+                    mode="$1"
+                    shift
+                    ;;
+                *)
+                    echo "Usage: ai {ollama|opencode|codex|claude|stop} [projekt]" >&2
+                    exit 2
+                    ;;
             esac
 
             if [[ "$#" -gt 1 ]]; then
-                echo "Usage: ai [projektname|stop]" >&2
+                echo "Too many arguments." >&2
                 exit 2
             fi
 
@@ -93,7 +101,13 @@ let
 
             mkdir -p "$state"
 
-            start_services
+            if [[ "$mode" == "ollama" ]]; then
+                start_services
+                program="opencode"
+            else
+                "$doas" "$systemctl" start microvm@ai.service
+                program="$mode"
+            fi
 
             if [[ "$#" -gt 0 ]]; then
                 project="$1"
@@ -109,15 +123,14 @@ let
                     echo "Project not found: $project" >&2
                     exit 2
                 fi
+
+                directory="/workspace/$project"
+            else
+                directory="/workspace"
             fi
 
             wait_for_guest
-
-            if [[ "$#" -eq 0 ]]; then
-                ssh_guest "cd /workspace && exec fish -l"
-            else
-                ssh_guest "cd /workspace/$project && exec opencode"
-            fi
+            ssh_guest "cd $directory && exec $program"
         '';
     };
 
@@ -137,6 +150,7 @@ in
     microvm.vms.ai = {
         autostart = false;
         config = import ./vm.nix;
+        pkgs = null;
     };
 
     # separate host network interface
@@ -207,7 +221,7 @@ in
         };
 
         loadModels = [
-            "hf.co/unsloth/Qwen3-Coder-Next-GGUF:Q3_K_M"
+            "qwen4:35b-a3b-q4_K_M"
         ];
     };
 
@@ -266,6 +280,16 @@ in
                 "ollama.service"
             ];
             # persist = true;
+            noPass = true;
+        }
+        {
+            users = [ "cs" ];
+            runAs = "root";
+            cmd = "${pkgs.systemd}/bin/systemctl";
+            args = [
+                "start"
+                "microvm@ai.service"
+            ];
             noPass = true;
         }
         {

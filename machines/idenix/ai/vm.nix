@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 let
-    model = "hf.co/unsloth/Qwen3-Coder-Next-GGUF:Q3_K_M";
+    model = "qwen4:35b-a3b-q4_K_M";
 in
 {
     system.stateVersion = "26.05";
@@ -113,9 +113,17 @@ in
         };
     };
 
+    nixpkgs.config.allowUnfreePredicate =
+        pkg:
+        builtins.elem (pkgs.lib.getName pkg) [
+            "claude-code"
+        ];
+
     # dev tools
     environment.systemPackages = with pkgs; [
         opencode
+        codex
+        claude-code
 
         git
         git-lfs
@@ -148,7 +156,7 @@ in
             settings.baseURL = "http://10.77.0.1:11434/v1";
 
             models.${model} = {
-                name = "Qwen3-Coder-Next Q3_K_M";
+                name = "Qwen4 35B A3B Q4_K_M";
 
                 limit = {
                     context = 65536;
