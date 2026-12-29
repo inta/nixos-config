@@ -179,7 +179,13 @@ in
         # only outbound connections to public network
         # no forwarding of new connections to the VM
         extraCommands = ''
-            iptables -w -t filter -I nixos-filter-forward 1 -o ai-tap -j DROP
+            # make sure the forward-filter chain exists before using it
+            iptables -w -t filter -N nixos-filter-forward 2>/dev/null || true
+            iptables -w -t filter -C FORWARD -j nixos-filter-forward 2>/dev/null || iptables -w -t filter -I FORWARD -j nixos-filter-forward
+
+            # drop only NEW connections towards the VM; established and
+            # related return traffic must pass, otherwise the VM loses internet
+            iptables -w -t filter -I nixos-filter-forward 1 -o ai-tap -m conntrack --ctstate NEW -j DROP
 
             iptables -w -t filter -I nixos-filter-forward 1 -i ai-tap -d 0.0.0.0/8 -j DROP
             iptables -w -t filter -I nixos-filter-forward 1 -i ai-tap -d 10.0.0.0/8 -j DROP
